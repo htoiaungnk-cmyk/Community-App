@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F6E64">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Community">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Community App</title>
+<style>
+:root{--teal:#0F6E64;--teal-d:#0A524A;--tint:#E3F1EE;--bg:#F6F5F1;--card:#FFFFFF;--line:#E2E0DA;--soft:#F0EEE8;--ink:#1A1A1A;--mute:#5F6368;--warn:#9A4515;--warn-bg:#FBE9DA;--red:#B3261E}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,system-ui,sans-serif;font-size:15px;-webkit-tap-highlight-color:transparent}
+#app{max-width:520px;margin:0 auto;min-height:100vh;min-height:100dvh;position:relative;background:var(--bg)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--teal)}
+.top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;display:flex;align-items:center;gap:10px}
+.top h1{margin:0;font-size:19px;font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.logo{width:40px;height:40px;border-radius:10px;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0;overflow:hidden}
+.logo img{width:100%;height:100%;object-fit:cover}
+.iconbtn{width:44px;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;flex-shrink:0;padding:0}
+.iconbtn.plain{border:none;background:transparent}
+.iconbtn.fill{background:var(--teal);border-color:var(--teal);color:#fff}
+.page{padding:14px 16px calc(96px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.card h2,.h2{margin:0;font-size:16px;font-weight:700}
+.muted{color:var(--mute);font-size:13px}
+.row{display:flex;align-items:center;gap:10px}
+.between{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.btn{height:46px;border-radius:12px;border:none;background:var(--teal);color:#fff;font-weight:600;font-size:15px;padding:0 18px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:active{background:var(--teal-d)}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid #C9C6BE}
+.btn.danger{background:var(--card);color:var(--red);border:1px solid #E8B4AE}
+.btn.small{height:36px;font-size:13px;padding:0 12px;border-radius:10px}
+.btn.block{width:100%}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label,.lbl{font-size:13px;font-weight:600}
+.input{height:46px;border-radius:12px;border:1px solid #C9C6BE;background:#fff;padding:0 14px;font-size:16px;width:100%}
+textarea.input{height:auto;min-height:96px;padding:12px 14px;resize:vertical;line-height:1.45}
+.seg{display:grid;gap:4px;background:#E9E7E1;padding:4px;border-radius:12px}
+.seg button{height:38px;border:none;border-radius:9px;background:transparent;font-size:14px;color:#3D4043}
+.seg button.on{background:#fff;font-weight:600;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.chip{flex-shrink:0;padding:7px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:13px;white-space:nowrap}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:600}
+.badge{display:inline-block;padding:3px 8px;border-radius:8px;font-size:11px;font-weight:600;background:var(--tint);color:var(--teal);vertical-align:middle}
+.badge.super{background:var(--ink);color:#fff}
+.badge.member{background:var(--soft);color:var(--ink)}
+.badge.warn{background:var(--warn-bg);color:var(--warn)}
+.av{width:40px;height:40px;border-radius:50%;background:#E9E7E1;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px;flex-shrink:0;overflow:hidden;color:var(--ink)}
+.av.me{background:var(--teal);color:#fff}
+.av img{width:100%;height:100%;object-fit:cover}
+.av.sm{width:30px;height:30px;font-size:11px}
+.av.lg{width:72px;height:72px;font-size:22px}
+.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 0 calc(6px + env(safe-area-inset-bottom));z-index:10}
+.tabs button{border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--mute);padding:4px 0;min-height:48px;position:relative}
+.tabs button.on{color:var(--teal);font-weight:600}
+.dot{position:absolute;top:2px;right:calc(50% - 18px);min-width:16px;height:16px;border-radius:8px;background:#C8372D;color:#fff;font-size:10px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.list{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.li{display:flex;align-items:center;gap:12px;padding:12px 14px;border:none;border-bottom:1px solid #EEECE6;background:none;width:100%;text-align:left;min-height:52px}
+.li:last-child{border-bottom:none}
+.li .grow{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.li .t{font-weight:600;font-size:15px}
+.chev{color:#9AA09E}
+.hero{background:var(--teal);color:#fff;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.hero .muted{color:#D4ECE8}
+.live{font-size:12px;font-weight:700;letter-spacing:.05em;color:#F2B544}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.quick button{border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;padding:0}
+.quick span.ic{width:56px;height:56px;border-radius:16px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--teal)}
+.post{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 -16px}
+.post .hd{display:flex;align-items:center;gap:10px;padding:12px 16px 8px}
+.post .tx{padding:0 16px 10px;white-space:pre-wrap;word-wrap:break-word;line-height:1.45}
+.post img.ph,.post video{width:100%;display:block;max-height:420px;object-fit:cover;background:#121514}
+.post .stats{display:flex;justify-content:space-between;padding:8px 16px;font-size:12px;color:var(--mute)}
+.post .acts{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #EEECE6;padding:2px 8px}
+.post .acts button{height:42px;border:none;background:none;font-size:13px;font-weight:600;color:#3D4043;display:flex;align-items:center;justify-content:center;gap:6px}
+.post .acts button.liked{color:#C8372D}
+.cmts{border-top:1px solid #EEECE6;padding:10px 16px 12px;display:flex;flex-direction:column;gap:8px}
+.bubble{background:var(--soft);border-radius:12px;padding:7px 10px;font-size:13px;line-height:1.4}
+.file{display:flex;align-items:center;gap:10px;margin:0 16px 10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-decoration:none;color:var(--ink)}
+.file .ft{width:36px;height:36px;border-radius:8px;background:var(--warn-bg);color:var(--warn);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700}
+.stories{display:flex;gap:12px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
+.story{display:flex;flex-direction:column;align-items:center;gap:4px;width:64px;flex-shrink:0;border:none;background:none;padding:0;font-size:11px}
+.story .ring{width:60px;height:60px;border-radius:50%;border:3px solid #E8A065;padding:2px;display:flex}
+.story .ring .av{width:100%;height:100%}
+.story .add{position:relative}
+.story .add .av{width:60px;height:60px;font-size:18px}
+.story .plus{position:absolute;right:-2px;bottom:-2px;width:22px;height:22px;border-radius:11px;background:var(--teal);color:#fff;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:15px;line-height:1}
+.msgs{display:flex;flex-direction:column;gap:10px;padding:14px 16px calc(150px + env(safe-area-inset-bottom))}
+.msg{display:flex;gap:8px;align-items:flex-end;max-width:85%}
+.msg .b{background:var(--card);border:1px solid var(--line);border-radius:16px 16px 16px 4px;padding:9px 12px;white-space:pre-wrap;word-wrap:break-word}
+.msg.mine{align-self:flex-end;flex-direction:row-reverse}
+.msg.mine .b{background:var(--teal);color:#fff;border-color:var(--teal);border-radius:16px 16px 4px 16px}
+.composer{position:fixed;left:50%;transform:translateX(-50%);width:100%;max-width:520px;bottom:calc(66px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);padding:8px 12px;display:flex;gap:8px;z-index:9}
+.composer input{flex:1;height:44px;border-radius:22px;border:none;background:var(--soft);padding:0 16px;font-size:16px}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+.sheet .grab{width:40px;height:5px;border-radius:3px;background:#C9C6BE;align-self:center}
+.viewer{position:fixed;inset:0;background:#000;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;gap:14px;padding:20px}
+.viewer img{max-width:100%;max-height:70vh;border-radius:12px}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1A1A1A;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:70;max-width:90%;text-align:center}
+.demo{background:var(--warn-bg);color:var(--warn);font-size:12px;padding:8px 12px;border-radius:10px}
+.install{background:var(--tint);border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.45}
+.center{text-align:center}
+.auth{padding:calc(env(safe-area-inset-top) + 28px) 22px 30px;display:flex;flex-direction:column;gap:14px}
+.check{display:flex;align-items:center;gap:10px;font-size:14px}
+.check input{width:20px;height:20px;accent-color:var(--teal)}
+.switch{width:48px;height:28px;border-radius:14px;background:#C9C6BE;border:none;padding:3px;display:flex;flex-shrink:0}
+.switch.on{background:var(--teal);justify-content:flex-end}
+.switch i{width:22px;height:22px;border-radius:11px;background:#fff;display:block}
+.hidden{display:none}
+.prose{line-height:1.55;font-size:14px}
+.prose h3{font-size:15px;margin:14px 0 4px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<input type="file" id="filePick" class="hidden">
+<script>
+(function(){
+'use strict';
+const KEY = 'communityApp.v1';
+const ICON = {
+  home:'<path d="M3 11l9-8 9 8v10H15v-7H9v7H3z"/>',
+  feed:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/>',
+  chat:'<path d="M21 12a8 8 0 0 1-12 7l-6 2 2-6a8 8 0 1 1 16-3z"/>',
+  cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',
+  users:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M22 21c0-3-2-5-4-5.5"/>',
+  shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+  photo:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',
+  video:'<rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3z"/>',
+  clip:'<path d="M21 11l-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7"/>',
+  heart:'<path d="M12 21s-8-5-8-11a5 5 0 0 1 8-4 5 5 0 0 1 8 4c0 6-8 11-8 11z"/>',
+  back:'<path d="M15 18l-6-6 6-6"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  send:'<path d="M4 12l16-8-6 16-2-7z"/>',
+  bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21h4"/>',
+  book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>',
+  doc:'<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/>',
+  star:'<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>',
+  trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  vote:'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>',
+  out:'<path d="M15 4h4v16h-4M10 17l5-5-5-5M15 12H3"/>'
+};
+function ic(n, s, fill){ return '<svg width="'+(s||22)+'" height="'+(s||22)+'" viewBox="0 0 24 24" fill="'+(fill||'none')+'" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICON[n]+'</svg>'; }
+
+const TYPES = {
+  club:{label:'Club', members:'Members', events:'Events', meeting:'Team meeting'},
+  community:{label:'Community', members:'Members', events:'Events', meeting:'Community meeting'},
+  nonprofit:{label:'Non-profit association', members:'Members', events:'Events', meeting:'Annual General Meeting'},
+  profit:{label:'Profit association', members:'Members', events:'Events', meeting:'General meeting'},
+  church:{label:'Church', members:'Congregation', events:'Services and events', meeting:'Sunday service'}
+};
+const PRESETS = {
+  church:[['Senior Pastor','Rev.','super'],['Pastor','Rev.','admin'],['Elder','','admin'],['Deacon','','admin'],['Worship leader','','member'],['Church member','','member']],
+  club:[['Chair','','super'],['Coach','','admin'],['Treasurer','','admin'],['Captain','','member'],['Player','','member']],
+  nonprofit:[['Chairperson','','super'],['Secretary','','admin'],['Treasurer','','admin'],['Board member','','admin'],['Member','','member']],
+  community:[['Leader','','super'],['Organizer','','admin'],['Volunteer','','member'],['Member','','member']],
+  profit:[['Chair','','super'],['Board member','','admin'],['Shareholder','','member']]
+};
+const ACCESS = {member:'Member', admin:'Admin', super:'Super admin'};
+
+// ---------- storage ----------
+let memStore = null;
+function load(){ try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) return s; } catch(e){} return memStore; }
+function save(){ memStore = S; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ toast('Phone storage is full. Remove some photos.'); } }
+let S = load();
+const ui = { view:'home', chatId:null, sheet:null, open:{}, authTab:'in', viewer:null, roleEdit:null, page:null, composer:{text:'',img:null,video:null,file:null,day:false,comments:true} };
+const videoUrls = {};
+let deferredInstall = null;
+
+function uid(){ return Math.random().toString(36).slice(2,10); }
+function esc(t){ return String(t==null?'':t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function now(){ return Date.now(); }
+function ago(ts){ const d=(now()-ts)/1000; if(d<60) return 'now'; if(d<3600) return Math.floor(d/60)+' min'; if(d<86400) return Math.floor(d/3600)+' h'; const days=Math.floor(d/86400); return days===1?'yesterday':days+' days'; }
+function initials(n){ return String(n||'?').trim().split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w[0]||'')).slice(0,2).map(w=>w[0]).join('').toUpperCase() || '?'; }
+function me(){ return S && S.users.find(u => u.id === S.session); }
+function role(u){ return S.roles.find(r => r.id === (u && u.roleId)) || S.roles[S.roles.length-1]; }
+function access(u){ return role(u).access; }
+function isAdmin(u){ const a = access(u||me()); return a === 'admin' || a === 'super'; }
+function isSuper(u){ return access(u||me()) === 'super'; }
+function words(){ return TYPES[S.org.type] || TYPES.community; }
+function userById(id){ return S.users.find(u => u.id === id) || {name:'Former member', id:id}; }
+function displayName(u){ const r = role(u); return (r && r.title ? r.title+' ' : '') + u.name; }
+function avatar(u, cls){ const mine = me() && u.id === me().id; return '<span class="av '+(cls||'')+(mine?' me':'')+'">'+(u.photo?'<img alt="" src="'+u.photo+'">':esc(initials(u.name)))+'</span>'; }
+function badge(r){ return '<span class="badge '+(r.access==='super'?'super':r.access==='member'?'member':'')+'">'+esc(r.name)+'</span>'; }
+function toast(msg){ const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(), 2600); }
+
+function seed(orgName, type, userName, email, pw){
+  const roles = (PRESETS[type]||PRESETS.community).map((p,i) => ({id:'r'+i, name:p[0], title:p[1], access:p[2]}));
+  const memberRole = roles[roles.length-1].id, adminRole = roles[1].id;
+  const meId = uid();
+  const demo = [['Mai (demo)', adminRole],['Brang (demo)', memberRole],['Sara (demo)', memberRole],['Lu (demo)', memberRole]].map(d => ({id:uid(), name:d[0], email:'', pw:'', roleId:d[1], demo:true}));
+  const t = now(), day = 86400000;
+  const d1 = new Date(t + 5*day), d2 = new Date(t + 12*day);
+  const iso = d => d.toISOString().slice(0,10);
+  return {
+    v:1, session:meId,
+    org:{name:orgName, type:type, intro:'', logo:null},
+    users:[{id:meId, name:userName, email:email.toLowerCase(), pw:pw, roleId:roles[0].id}].concat(demo),
+    roles:roles,
+    posts:[
+      {id:uid(), userId:demo[0].id, text:'Welcome to our new app! Share photos, videos and news with everyone here.', ts:t-2*3600000, likes:[demo[1].id, demo[2].id], comments:[{id:uid(), userId:demo[1].id, text:'Great, thank you!', ts:t-3500000}], allowComments:true},
+      {id:uid(), userId:demo[2].id, text:'Who can help with transport to the next event? I can take 3 people.', ts:t-26*3600000, likes:[demo[0].id], comments:[], allowComments:true}
+    ],
+    stories:[{id:uid(), userId:demo[0].id, text:'Getting ready for the weekend!', img:null, ts:t-3*3600000}],
+    chats:[
+      {id:'everyone', name:'Everyone', who:'all', msgs:[{userId:demo[0].id, text:'Hello everyone, welcome to the chat!', ts:t-5*3600000},{userId:demo[3].id, text:'Hi! Nice to have everyone in one place.', ts:t-4*3600000}]},
+      {id:'board', name:'Board and admins', who:'admin', msgs:[{userId:demo[0].id, text:'Board meeting agenda is coming soon.', ts:t-8*3600000}]},
+      {id:'youth', name:'Youth group', who:'all', msgs:[]}
+    ],
+    events:[
+      {id:uid(), title:'Community gathering', date:iso(d1), time:'15:00', place:'[Venue]', online:false, regs:[demo[0].id, demo[1].id]},
+      {id:uid(), title:'Online board meeting', date:iso(d2), time:'18:00', place:'Online', online:true, regs:[]}
+    ],
+    lastSeen:{}, plan:'Free (test)'
+  };
+}
+
+// ---------- images ----------
+function pickFile(accept){
+  return new Promise(res => {
+    const inp = document.getElementById('filePick');
+    inp.value = ''; inp.accept = accept || '';
+    inp.onchange = () => res(inp.files && inp.files[0] || null);
+    inp.click();
+  });
+}
+function readImage(file, max){
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => { const img = new Image(); img.onload = () => {
+      const sc = Math.min(1, (max||1000) / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width*sc); c.height = Math.round(img.height*sc);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', 0.72)); };
+      img.onerror = rej; img.src = r.result; };
+    r.onerror = rej; r.readAsDataURL(file);
+  });
+}
+function readData(file){ return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); }); }
+function size(b){ return b > 1048576 ? (b/1048576).toFixed(1)+' MB' : Math.max(1, Math.round(b/1024))+' KB'; }
+
+// ---------- rendering ----------
+const app = document.getElementById('app');
+function render(){
+  if (!S) { app.innerHTML = viewStart(); return; }
+  if (!me()) { app.innerHTML = viewAuth(); return; }
+  let body;
+  if (ui.page) body = PAGES[ui.page]();
+  else if (ui.view === 'chat' && ui.chatId) body = viewConvo();
+  else body = ({home:viewHome, feed:viewFeed, chat:viewChats, events:viewEvents, more:viewMore})[ui.view]();
+  app.innerHTML = body + tabs() + (ui.sheet ? '<div class="overlay" data-a="closeSheet"><div class="sheet" data-stop="1"><div class="grab"></div>'+ui.sheet()+'</div></div>' : '') + (ui.viewer ? ui.viewer : '');
+  if (ui.view === 'chat' && ui.chatId && !ui.page) { window.scrollTo(0, document.body.scrollHeight); }
+}
+function tabs(){
+  const t = [['home','Home','home'],['feed','Feed','feed'],['chat','Chat','chat'],['events','Events','cal'],['more','More','more']];
+  const unread = S.chats.reduce((n,c) => n + c.msgs.filter(m => m.ts > (S.lastSeen[c.id]||0) && m.userId !== S.session).length, 0);
+  return '<nav class="tabs">'+t.map(x => '<button data-a="tab" data-v="'+x[0]+'" class="'+(ui.view===x[0] && !ui.page?'on':'')+'">'+ic(x[2])+x[1]+(x[0]==='chat'&&unread?'<span class="dot">'+unread+'</span>':'')+'</button>').join('')+'</nav>';
+}
+function topbar(title, opts){
+  opts = opts || {};
+  const left = opts.back ? '<button class="iconbtn plain" data-a="'+opts.back+'" aria-label="Back">'+ic('back')+'</button>' : '<span class="logo">'+(S.org.logo?'<img alt="" src="'+S.org.logo+'">':esc(initials(S.org.name)))+'</span>';
+  return '<header class="top">'+left+'<h1>'+esc(title)+'</h1>'+(opts.right||'')+'</header>';
+}
+
+function viewStart(){
+  return '<div class="auth">'+
+  '<div class="center"><span class="logo" style="width:64px;height:64px;border-radius:18px;margin:0 auto">'+ic('users',32)+'</span></div>'+
+  '<h1 class="center" style="margin:0;font-size:24px">Start your community</h1>'+
+  '<p class="muted center" style="margin:0">Test version. Your data stays on this phone.</p>'+
+  '<form data-f="start" class="card" style="display:flex;flex-direction:column;gap:12px">'+
+  '<div class="field"><label for="on">Organization name</label><input class="input" id="on" name="org" required placeholder="e.g. Lahti Community ry"></div>'+
+  '<div class="field"><label for="ot">Type of organization</label><select class="input" id="ot" name="type">'+Object.keys(TYPES).map(k => '<option value="'+k+'">'+TYPES[k].label+'</option>').join('')+'</select></div>'+
+  '<div class="field"><label for="un">Your name</label><input class="input" id="un" name="name" required></div>'+
+  '<div class="field"><label for="ue">Email</label><input class="input" id="ue" name="email" type="email" required autocomplete="email"></div>'+
+  '<div class="field"><label for="up">Password</label><input class="input" id="up" name="pw" type="password" required minlength="4" autocomplete="new-password"></div>'+
+  '<button class="btn block" type="submit">Create and become super admin</button></form>'+
+  '<p class="demo">Test app only: do not use your real bank or main email password.</p>'+
+  installHint()+'</div>';
+}
+function viewAuth(){
+  const inTab = ui.authTab === 'in';
+  return '<div class="auth">'+
+  '<div class="center"><span class="logo" style="width:64px;height:64px;border-radius:18px;margin:0 auto;font-size:20px">'+(S.org.logo?'<img alt="" src="'+S.org.logo+'">':esc(initials(S.org.name)))+'</span></div>'+
+  '<h1 class="center" style="margin:0;font-size:24px">'+esc(S.org.name)+'</h1>'+
+  '<div class="seg" style="grid-template-columns:1fr 1fr"><button data-a="authTab" data-v="in" class="'+(inTab?'on':'')+'">Sign in</button><button data-a="authTab" data-v="up" class="'+(!inTab?'on':'')+'">Create account</button></div>'+
+  '<form data-f="'+(inTab?'signin':'signup')+'" style="display:flex;flex-direction:column;gap:12px">'+
+  (inTab?'':'<div class="field"><label for="an">Your name</label><input class="input" id="an" name="name" required></div>')+
+  '<div class="field"><label for="ae">Email</label><input class="input" id="ae" name="email" type="email" required autocomplete="email"></div>'+
+  '<div class="field"><label for="ap">Password</label><input class="input" id="ap" name="pw" type="password" required minlength="4"></div>'+
+  '<button class="btn block" type="submit">'+(inTab?'Sign in':'Create account')+'</button></form>'+
+  '<div class="install">Everyone joins as a <b>member</b>. Your super admin can give you another role later.</div>'+
+  '<p class="muted center">To test roles on one phone: sign out, create a second account, then sign back in as super admin.</p></div>';
+}
+function installHint(){
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (standalone) return '';
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  return '<div class="install"><b>Install on your phone:</b> '+(ios ? 'tap <b>Share</b> at the bottom of Safari, then <b>Add to Home Screen</b>.' : (deferredInstall ? '<button class="btn small" data-a="install">Install app</button>' : 'open the browser menu (⋮) and tap <b>Install app</b> or <b>Add to Home screen</b>.'))+'</div>';
+}
+
+function viewHome(){
+  const u = me(), w = words();
+  const ev = S.events.slice().sort((a,b) => (a.date+a.time).localeCompare(b.date+b.time)).filter(e => e.date >= new Date().toISOString().slice(0,10))[0];
+  const latest = S.posts.slice().sort((a,b) => b.ts-a.ts).slice(0,2);
+  return topbar(S.org.name, {right:'<button class="iconbtn" data-a="tab" data-v="chat" aria-label="Chat">'+ic('chat',20)+'</button><button class="iconbtn plain" style="padding:0" data-a="page" data-v="settings" aria-label="Settings">'+avatar(u)+'</button>'}) +
+  '<main class="page">'+
+  '<div><div class="muted">'+esc(w.label || TYPES[S.org.type].label)+'</div><div style="font-size:22px;font-weight:700">Hello, '+esc(u.name.split(' ')[0])+'</div></div>'+
+  '<div class="card" style="display:flex;flex-direction:column;gap:6px"><div class="between"><h2>About us</h2>'+(isSuper()?'<button class="btn small ghost" data-a="page" data-v="edithome">'+ic('edit',16)+' Edit</button>':'')+'</div>'+
+  '<p style="margin:0;font-size:14px;line-height:1.5;color:#3D4043;white-space:pre-wrap">'+(S.org.intro?esc(S.org.intro):'<span class="muted">'+(isSuper()?'Add a logo and a short introduction with Edit.':'No introduction yet.')+'</span>')+'</p></div>'+
+  '<div class="hero"><span class="live">● COMING IN VERSION 2</span><span style="font-size:19px;font-weight:700">'+esc(w.meeting)+'</span><span class="muted">Video meetings, voting and live captions</span><button class="btn ghost small" style="align-self:flex-start;border:none" data-a="soon">Join meeting</button></div>'+
+  '<div class="quick">'+
+  '<button data-a="newPost"><span class="ic">'+ic('plus')+'</span>Post</button>'+
+  '<button data-a="tab" data-v="chat"><span class="ic">'+ic('chat')+'</span>Chat</button>'+
+  '<button data-a="tab" data-v="events"><span class="ic">'+ic('cal')+'</span>Events</button>'+
+  '<button data-a="page" data-v="members"><span class="ic">'+ic('users')+'</span>'+esc(w.members)+'</button></div>'+
+  (ev ? '<div class="card"><div class="between"><h2>Next event</h2><button class="btn small ghost" data-a="tab" data-v="events">All</button></div><div style="margin-top:8px;font-weight:600">'+esc(ev.title)+'</div><div class="muted">'+fmtDate(ev.date)+' · '+esc(ev.time)+' · '+esc(ev.place)+'</div></div>' : '')+
+  '<div class="between"><h2 class="h2">Latest posts</h2><button class="btn small ghost" data-a="tab" data-v="feed">Open feed</button></div>'+
+  latest.map(p => { const a = userById(p.userId); return '<button class="card" style="text-align:left;display:flex;gap:10px;align-items:flex-start" data-a="tab" data-v="feed">'+avatar(a,'sm')+'<div style="min-width:0"><div style="font-weight:600;font-size:14px">'+esc(a.name)+' <span class="muted">· '+ago(p.ts)+'</span></div><div style="font-size:14px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">'+esc(p.text||(p.img?'Shared a photo':p.video?'Shared a video':'Shared a file'))+'</div></div></button>'; }).join('')+
+  installHint()+'</main>';
+}
+function fmtDate(iso){ try { return new Date(iso+'T12:00:00').toLocaleDateString(undefined,{weekday:'short', day:'numeric', month:'short'}); } catch(e){ return iso; } }
+
+function viewFeed(){
+  const u = me();
+  const live = S.stories.filter(s => now()-s.ts < 86400000).sort((a,b) => b.ts-a.ts);
+  return topbar('Community feed', {right:'<button class="iconbtn fill" data-a="newPost" aria-label="New post">'+ic('plus',20)+'</button>'})+
+  '<main class="page">'+
+  '<div class="stories"><button class="story" data-a="newStory"><span class="add">'+avatar(u)+'<span class="plus">+</span></span>My day</button>'+
+  live.map(s => { const a = userById(s.userId); return '<button class="story" data-a="viewStory" data-id="'+s.id+'"><span class="ring">'+avatar(a)+'</span>'+esc(a.name.split(' ')[0])+'</button>'; }).join('')+'</div>'+
+  '<button class="card row" style="text-align:left" data-a="newPost">'+avatar(u,'sm')+'<span class="muted" style="flex:1;font-size:14px">Share something with everyone…</span><span style="color:var(--teal);display:flex;gap:8px">'+ic('photo',20)+ic('video',20)+ic('clip',20)+'</span></button>'+
+  S.posts.slice().sort((a,b) => b.ts-a.ts).map(postHtml).join('') +
+  (S.posts.length ? '' : '<p class="muted center">No posts yet. Be the first!</p>')+'</main>';
+}
+function postHtml(p){
+  const a = userById(p.userId), r = role(a), u = me();
+  const liked = p.likes.indexOf(u.id) >= 0, open = ui.open[p.id];
+  const canDelete = p.userId === u.id || isAdmin();
+  let media = '';
+  if (p.img) media += '<img class="ph" alt="Photo" src="'+p.img+'">';
+  if (p.video) media += videoUrls[p.id] ? '<video controls playsinline src="'+videoUrls[p.id]+'"></video>' : '<div class="file" style="margin:0 16px 10px"><span class="ft">VID</span><div><div style="font-weight:600">'+esc(p.video.name)+'</div><div class="muted">Test version: videos play only on the phone that posted them</div></div></div>';
+  if (p.file) media += '<a class="file" '+(p.file.data?'href="'+p.file.data+'" download="'+esc(p.file.name)+'"':'')+'><span class="ft">'+esc((p.file.name.split('.').pop()||'FILE').slice(0,4).toUpperCase())+'</span><div style="min-width:0"><div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(p.file.name)+'</div><div class="muted">'+size(p.file.size)+(p.file.data?' · tap to open':'')+'</div></div></a>';
+  return '<article class="post"><div class="hd">'+avatar(a)+'<div style="flex:1;min-width:0"><div style="font-weight:600;font-size:14px">'+esc(displayName(a))+' '+badge(r)+'</div><div class="muted">'+ago(p.ts)+' · Everyone</div></div>'+
+  (canDelete ? '<button class="iconbtn plain" data-a="delPost" data-id="'+p.id+'" aria-label="Delete post">'+ic('trash',18)+'</button>' : '')+'</div>'+
+  (p.text ? '<div class="tx">'+esc(p.text)+'</div>' : '')+media+
+  '<div class="stats"><span>'+p.likes.length+' like'+(p.likes.length===1?'':'s')+'</span><span>'+p.comments.length+' comment'+(p.comments.length===1?'':'s')+'</span></div>'+
+  '<div class="acts"><button data-a="like" data-id="'+p.id+'" class="'+(liked?'liked':'')+'">'+ic('heart',18,liked?'#C8372D':'none')+'Like</button>'+
+  '<button data-a="toggleCmt" data-id="'+p.id+'">'+ic('chat',18)+'Comment</button>'+
+  '<button data-a="share" data-id="'+p.id+'">'+ic('send',18)+'Share</button></div>'+
+  (open ? '<div class="cmts">'+p.comments.map(c => { const ca = userById(c.userId); return '<div class="row" style="align-items:flex-start">'+avatar(ca,'sm')+'<div class="bubble"><b>'+esc(ca.name)+'</b> '+esc(c.text)+'<div class="muted" style="font-size:11px;margin-top:2px">'+ago(c.ts)+'</div></div></div>'; }).join('')+
+    (p.allowComments ? '<form data-f="comment" data-id="'+p.id+'" class="row">'+avatar(u,'sm')+'<input class="input" style="height:40px;border-radius:20px;border:none;background:var(--soft)" name="text" placeholder="Write a comment…" aria-label="Write a comment" autocomplete="off"><button class="iconbtn fill" style="width:40px;height:40px" aria-label="Send comment">'+ic('send',18)+'</button></form>' : '<div class="muted">Comments are turned off for this post.</div>')+'</div>' : '')+
+  '</article>';
+}
+function sheetNewPost(){
+  const c = ui.composer;
+  return '<div class="between"><button class="btn small ghost" data-a="closeSheet">Cancel</button><b>New post</b><button class="btn small" data-a="publish">Post</button></div>'+
+  '<div class="row">'+avatar(me())+'<div><b>'+esc(me().name)+'</b><div class="muted">Everyone</div></div></div>'+
+  '<textarea class="input" id="postText" placeholder="What would you like to share?" aria-label="Post text">'+esc(c.text)+'</textarea>'+
+  (c.img ? '<div style="position:relative"><img alt="" src="'+c.img+'" style="width:100%;border-radius:12px;max-height:260px;object-fit:cover"><button class="btn small danger" style="position:absolute;top:8px;right:8px" data-a="rm" data-v="img">Remove</button></div>' : '')+
+  (c.video ? '<div class="file" style="margin:0"><span class="ft">VID</span><div style="flex:1">'+esc(c.video.name)+'</div><button class="btn small danger" data-a="rm" data-v="video">Remove</button></div>' : '')+
+  (c.file ? '<div class="file" style="margin:0"><span class="ft">FILE</span><div style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis">'+esc(c.file.name)+'</div><button class="btn small danger" data-a="rm" data-v="file">Remove</button></div>' : '')+
+  '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">'+
+  '<button class="btn ghost" data-a="attach" data-v="img">'+ic('photo',18)+'Photo</button><button class="btn ghost" data-a="attach" data-v="video">'+ic('video',18)+'Video</button><button class="btn ghost" data-a="attach" data-v="file">'+ic('clip',18)+'File</button></div>'+
+  '<div class="list"><div class="li"><div class="grow"><span class="t">Share to My day</span><span class="muted">Shows at the top for 24 hours</span></div><button class="switch '+(c.day?'on':'')+'" data-a="sw" data-v="day" aria-label="Share to My day"><i></i></button></div>'+
+  '<div class="li"><div class="grow"><span class="t">Allow comments</span><span class="muted">Members can like and comment</span></div><button class="switch '+(c.comments?'on':'')+'" data-a="sw" data-v="comments" aria-label="Allow comments"><i></i></button></div></div>';
+}
+
+function viewChats(){
+  const u = me();
+  const list = S.chats.filter(c => c.who === 'all' || isAdmin(u));
+  return topbar('Chat', {right: isAdmin() ? '<button class="iconbtn fill" data-a="newChat" aria-label="New group">'+ic('plus',20)+'</button>' : ''})+
+  '<main class="page"><div class="list">'+list.map(c => {
+    const last = c.msgs[c.msgs.length-1];
+    const unread = c.msgs.filter(m => m.ts > (S.lastSeen[c.id]||0) && m.userId !== u.id).length;
+    return '<button class="li" data-a="openChat" data-id="'+c.id+'"><span class="logo" style="width:44px;height:44px;border-radius:12px;background:'+(c.id==='everyone'?'var(--teal)':'#E9E7E1')+';color:'+(c.id==='everyone'?'#fff':'var(--ink)')+'">'+esc(initials(c.name))+'</span><span class="grow"><span class="t">'+esc(c.name)+'</span><span class="muted" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(last?esc(userById(last.userId).name.split(' ')[0]+': '+last.text):'No messages yet')+'</span></span>'+(unread?'<span class="dot" style="position:static">'+unread+'</span>':'<span class="chev">›</span>')+'</button>';
+  }).join('')+'</div><p class="muted center">Groups marked for admins are only visible to admins.</p></main>';
+}
+function viewConvo(){
+  const c = S.chats.find(x => x.id === ui.chatId); const u = me();
+  if (!c) { ui.chatId = null; return viewChats(); }
+  S.lastSeen[c.id] = now(); save();
+  return topbar(c.name, {back:'closeChat'})+
+  '<div class="msgs">'+(c.msgs.length?'':'<p class="muted center">Say hello to the group!</p>')+c.msgs.map(m => { const a = userById(m.userId), mine = m.userId === u.id; return '<div class="msg '+(mine?'mine':'')+'">'+(mine?'':avatar(a,'sm'))+'<div><div class="muted" style="font-size:11px;margin:0 4px 2px;'+(mine?'text-align:right':'')+'">'+(mine?'':esc(a.name)+' · ')+ago(m.ts)+'</div><div class="b">'+esc(m.text)+'</div></div></div>'; }).join('')+'</div>'+
+  '<form class="composer" data-f="msg"><input name="text" placeholder="Message '+esc(c.name)+'" aria-label="Message" autocomplete="off"><button class="iconbtn fill" aria-label="Send">'+ic('send',20)+'</button></form>';
+}
+
+function viewEvents(){
+  const u = me(), today = new Date().toISOString().slice(0,10);
+  const list = S.events.slice().sort((a,b) => (a.date+a.time).localeCompare(b.date+b.time));
+  return topbar(words().events, {right: isAdmin() ? '<button class="iconbtn fill" data-a="newEvent" aria-label="New event">'+ic('plus',20)+'</button>' : ''})+
+  '<main class="page">'+(list.length?'':'<p class="muted center">No events yet.</p>')+list.map(e => {
+    const reg = e.regs.indexOf(u.id) >= 0, past = e.date < today;
+    return '<div class="card" style="display:flex;flex-direction:column;gap:8px'+(past?';opacity:.6':'')+'"><div class="row"><span class="badge">'+(e.online?'Online':'In person')+'</span>'+(past?'<span class="badge member">Past</span>':'')+'</div>'+
+    '<h2>'+esc(e.title)+'</h2><div class="muted">'+fmtDate(e.date)+' · '+esc(e.time)+' · '+esc(e.place)+'</div>'+
+    '<div class="between"><span class="muted">'+e.regs.length+' registered</span><div class="row">'+(isAdmin()?'<button class="iconbtn plain" data-a="delEvent" data-id="'+e.id+'" aria-label="Delete event">'+ic('trash',18)+'</button>':'')+
+    (past?'':'<button class="btn small '+(reg?'ghost':'')+'" data-a="reg" data-id="'+e.id+'">'+(reg?'Registered ✓':'Register')+'</button>')+'</div></div></div>';
+  }).join('')+'</main>';
+}
+function sheetNewEvent(){
+  return '<b>New event</b><form data-f="event" style="display:flex;flex-direction:column;gap:12px">'+
+  '<div class="field"><label for="et">Title</label><input class="input" id="et" name="title" required></div>'+
+  '<div class="row"><div class="field" style="flex:1"><label for="ed">Date</label><input class="input" id="ed" type="date" name="date" required></div><div class="field" style="width:120px"><label for="eh">Time</label><input class="input" id="eh" type="time" name="time" value="18:00" required></div></div>'+
+  '<div class="field"><label for="ep">Place</label><input class="input" id="ep" name="place" placeholder="Address or Online" required></div>'+
+  '<label class="check"><input type="checkbox" name="online"> Online event</label>'+
+  '<button class="btn block">Create event</button></form>';
+}
+
+function viewMore(){
+  const u = me(), r = role(u);
+  const item = (a, v, icn, t, sub) => '<button class="li" data-a="'+a+'" data-v="'+v+'"><span style="color:var(--teal);display:flex">'+ic(icn,20)+'</span><span class="grow"><span class="t">'+t+'</span>'+(sub?'<span class="muted">'+sub+'</span>':'')+'</span><span class="chev">›</span></button>';
+  return topbar('More')+'<main class="page">'+
+  '<button class="card row" style="text-align:left" data-a="page" data-v="settings">'+avatar(u,'lg')+'<div style="flex:1"><div style="font-size:17px;font-weight:700">'+esc(displayName(u))+'</div><div class="muted">'+esc(u.email)+'</div><div style="margin-top:4px">'+badge(r)+' <span class="muted">'+ACCESS[r.access]+'</span></div></div><span class="chev">›</span></button>'+
+  '<div class="list">'+item('page','members','users',esc(words().members), S.users.length+' people')+
+  (isSuper() ? item('page','roles','shield','Roles and titles','Name roles and give them to people') + item('page','edithome','edit','Edit home page','Logo, name and introduction') : '')+
+  item('page','settings','gear','Settings','Profile, password, plan')+'</div>'+
+  '<div class="list">'+item('page','guide','book','User guide')+item('page','terms','doc','Terms and conditions')+item('page','privacy','shield','Privacy policy')+'</div>'+
+  '<button class="btn danger block" data-a="signout">'+ic('out',18)+'Sign out</button>'+
+  '<p class="demo">Test version. Everything is saved only on this phone. Other people only see your posts if they use the same phone.</p></main>';
+}
+
+const PAGES = {
+  members: function(){
+    const sup = isSuper();
+    return topbar(words().members, {back:'closePage'})+'<main class="page"><div class="list">'+
+    S.users.map(u => { const r = role(u); return '<div class="li">'+avatar(u)+'<div class="grow"><span class="t">'+esc(displayName(u))+(u.id===S.session?' (you)':'')+'</span><span class="muted">'+esc(r.name)+' · '+ACCESS[r.access]+'</span></div>'+
+      (sup && u.id !== S.session ? '<select class="input" style="width:auto;max-width:150px;height:38px;font-size:13px;padding:0 8px" data-c="setRole" data-id="'+u.id+'" aria-label="Role for '+esc(u.name)+'">'+S.roles.map(x => '<option value="'+x.id+'" '+(x.id===u.roleId?'selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select>' : badge(r))+'</div>'; }).join('')+
+    '</div>'+(sup?'<p class="muted">As super admin, choose a role for each person. New accounts start as '+esc(S.roles[S.roles.length-1].name)+'.</p>':'')+'</main>';
+  },
+  roles: function(){
+    return topbar('Roles and titles', {back:'closePage', right:'<button class="iconbtn fill" data-a="addRole" aria-label="New role">'+ic('plus',20)+'</button>'})+'<main class="page">'+
+    '<div class="muted">Ready-made names for:</div><div class="chips">'+Object.keys(PRESETS).map(k => '<button class="chip" data-a="preset" data-v="'+k+'">'+TYPES[k].label+'</button>').join('')+'</div>'+
+    '<div class="list">'+S.roles.map(r => { const n = S.users.filter(u => u.roleId === r.id).length; return '<button class="li" data-a="editRole" data-id="'+r.id+'"><div class="grow"><span class="t">'+esc(r.name)+(r.title?' · '+esc(r.title):'')+'</span><span class="muted">'+ACCESS[r.access]+' · '+n+' '+(n===1?'person':'people')+'</span></div><span class="chev">›</span></button>'; }).join('')+'</div>'+
+    '<p class="muted">Tap a role to rename it, add a title like Rev. or Pastor, or change its access level. The last role in the list is given to new members.</p></main>';
+  },
+  edithome: function(){
+    return topbar('Edit home page', {back:'closePage'})+'<main class="page">'+
+    '<div class="field"><span class="lbl">Logo</span><div class="row"><span class="logo" style="width:72px;height:72px;border-radius:16px;font-size:20px">'+(S.org.logo?'<img alt="" src="'+S.org.logo+'">':esc(initials(S.org.name)))+'</span><div style="display:flex;flex-direction:column;gap:6px"><button class="btn small" data-a="logo">Upload logo</button>'+(S.org.logo?'<button class="btn small danger" data-a="rmLogo">Remove</button>':'')+'</div></div></div>'+
+    '<form data-f="home" style="display:flex;flex-direction:column;gap:12px">'+
+    '<div class="field"><label for="hn">Organization name</label><input class="input" id="hn" name="name" value="'+esc(S.org.name)+'" required></div>'+
+    '<div class="field"><label for="ht">Type</label><select class="input" id="ht" name="type">'+Object.keys(TYPES).map(k => '<option value="'+k+'" '+(k===S.org.type?'selected':'')+'>'+TYPES[k].label+'</option>').join('')+'</select></div>'+
+    '<div class="field"><label for="hi">Short introduction</label><textarea class="input" id="hi" name="intro" maxlength="300" placeholder="Who you are, what you do and who can join.">'+esc(S.org.intro)+'</textarea><span class="muted">Up to 300 characters</span></div>'+
+    '<button class="btn block">Save</button></form></main>';
+  },
+  settings: function(){
+    const u = me();
+    return topbar('Settings', {back:'closePage'})+'<main class="page">'+
+    '<div class="card row"><div style="position:relative">'+avatar(u,'lg')+'</div><div style="flex:1;display:flex;flex-direction:column;gap:6px"><b>'+esc(displayName(u))+'</b><button class="btn small ghost" data-a="photo">'+ic('photo',16)+' Change photo</button></div></div>'+
+    '<form data-f="profile" class="card" style="display:flex;flex-direction:column;gap:10px"><h2>Profile</h2><div class="field"><label for="pn">Name</label><input class="input" id="pn" name="name" value="'+esc(u.name)+'" required></div><button class="btn small" style="align-self:flex-start">Save name</button></form>'+
+    '<form data-f="password" class="card" style="display:flex;flex-direction:column;gap:10px"><h2>Change password</h2><input class="input" type="password" name="old" placeholder="Current password" aria-label="Current password" required><input class="input" type="password" name="pw" placeholder="New password" aria-label="New password" minlength="4" required><button class="btn small" style="align-self:flex-start">Change password</button></form>'+
+    '<div class="card" style="display:flex;flex-direction:column;gap:8px"><div class="between"><h2>Current plan</h2><span class="badge">'+esc(S.plan)+'</span></div><span class="muted">Test version is free. Plans: Free, Community, Pro, Business.</span><button class="btn small ghost" style="align-self:flex-start" data-a="soon">Manage plan</button></div>'+
+    '<div class="list"><button class="li" data-a="page" data-v="guide"><span class="grow"><span class="t">User guide</span></span><span class="chev">›</span></button><button class="li" data-a="page" data-v="terms"><span class="grow"><span class="t">Terms and conditions</span></span><span class="chev">›</span></button><button class="li" data-a="page" data-v="privacy"><span class="grow"><span class="t">Privacy policy</span></span><span class="chev">›</span></button></div>'+
+    '<button class="btn danger block" data-a="signout">Sign out</button>'+
+    (isSuper()?'<button class="btn ghost block" data-a="reset">Delete all test data</button>':'')+'</main>';
+  },
+  guide: function(){ return textPage('User guide', '<h3>Feed</h3><p>Tap + to post text, a photo, a video or a file. Turn on <b>Share to My day</b> to show it at the top for 24 hours. Tap Like or Comment under any post.</p><h3>Chat</h3><p>Open a group and write a message. Admins can create new groups.</p><h3>Events</h3><p>Tap Register to join. Admins add events with +.</p><h3>Roles</h3><p>Everyone joins as a member. The super admin names the roles (for example Pastor, Coach or Treasurer) under More → Roles and titles, and gives roles to people under More → Members.</p><h3>Home page</h3><p>The super admin adds the logo and introduction under More → Edit home page.</p>'); },
+  terms: function(){ return textPage('Terms and conditions', '<p><b>Test version.</b> This app is a prototype for testing only. It is provided as it is, without any promise that it works without errors.</p><p>Post only content you have the right to share. Be respectful. Admins can remove posts that break the community rules.</p><p>The final terms will be written before the public launch.</p>'); },
+  privacy: function(){ return textPage('Privacy policy', '<p><b>Test version.</b> Everything you enter (names, emails, posts, photos and messages) is stored only in this browser on this phone. Nothing is sent to a server.</p><p>Do not enter sensitive personal data or real passwords you use elsewhere. You can delete all data in Settings (super admin) or by removing the app.</p><p>The final privacy policy (GDPR) will be written before the public launch.</p>'); }
+};
+function textPage(title, html){ return topbar(title, {back:'closePage'})+'<main class="page"><div class="card prose">'+html+'</div></main>'; }
+
+function sheetRole(){
+  const r = S.roles.find(x => x.id === ui.roleEdit); if (!r) return '';
+  return '<b>Edit role</b><form data-f="role" style="display:flex;flex-direction:column;gap:12px">'+
+  '<div class="field"><label for="rn">Role name</label><input class="input" id="rn" name="name" value="'+esc(r.name)+'" required></div>'+
+  '<div class="field"><label for="rt">Title before name (optional)</label><input class="input" id="rt" name="title" value="'+esc(r.title)+'" placeholder="e.g. Rev., Pastor, Dr."></div>'+
+  '<div class="field"><span class="lbl">Access level</span><div class="seg" style="grid-template-columns:repeat(3,1fr)">'+['member','admin','super'].map(a => '<button type="button" data-a="acc" data-v="'+a+'" class="'+(r.access===a?'on':'')+'">'+ACCESS[a]+'</button>').join('')+'</div>'+
+  '<span class="muted">Member: post, chat, register. Admin: also events, chat groups, removing posts. Super admin: everything, including roles and the home page.</span></div>'+
+  '<button class="btn block">Save role</button></form><button class="btn danger block" data-a="delRole">Delete role</button>';
+}
+
+// ---------- actions ----------
+const A = {
+  tab(d){ ui.view = d.v; ui.page = null; ui.chatId = null; window.scrollTo(0,0); },
+  page(d){ ui.page = d.v; ui.sheet = null; window.scrollTo(0,0); },
+  closePage(){ ui.page = null; },
+  closeSheet(){ ui.sheet = null; },
+  authTab(d){ ui.authTab = d.v; },
+  soon(){ toast('Coming in version 2 of the app'); },
+  install(){ if (deferredInstall) { deferredInstall.prompt(); deferredInstall = null; } },
+  newPost(){ ui.composer = {text:'', img:null, video:null, file:null, day:false, comments:true}; ui.sheet = sheetNewPost; },
+  async newStory(){ ui.composer = {text:'', img:null, video:null, file:null, day:true, comments:true}; ui.sheet = sheetNewPost; render(); await A.attach({v:'img'}); },
+  async attach(d){
+    keepText();
+    const f = await pickFile(d.v==='img'?'image/*':d.v==='video'?'video/*':'');
+    if (!f) return;
+    try {
+      if (d.v === 'img') ui.composer.img = await readImage(f, 1000);
+      else if (d.v === 'video') { ui.composer.video = {name:f.name, size:f.size, url:URL.createObjectURL(f)}; }
+      else ui.composer.file = {name:f.name, size:f.size, data: f.size < 1200000 ? await readData(f) : null};
+    } catch(e){ toast('Could not read that file'); }
+    render();
+  },
+  rm(d){ keepText(); ui.composer[d.v] = null; },
+  sw(d){ keepText(); ui.composer[d.v] = !ui.composer[d.v]; },
+  publish(){
+    keepText(); const c = ui.composer;
+    if (!c.text.trim() && !c.img && !c.video && !c.file) { toast('Write something or add a photo, video or file'); return 'norender'; }
+    const id = uid();
+    if (c.video) videoUrls[id] = c.video.url;
+    S.posts.push({id:id, userId:S.session, text:c.text.trim(), img:c.img, video:c.video?{name:c.video.name, size:c.video.size}:null, file:c.file, ts:now(), likes:[], comments:[], allowComments:c.comments});
+    if (c.day) S.stories.push({id:uid(), userId:S.session, text:c.text.trim(), img:c.img, ts:now()});
+    save(); ui.sheet = null; ui.view = 'feed'; ui.page = null; toast('Posted');
+  },
+  like(d){ const p = S.posts.find(x => x.id === d.id); const i = p.likes.indexOf(S.session); if (i>=0) p.likes.splice(i,1); else p.likes.push(S.session); save(); },
+  toggleCmt(d){ ui.open[d.id] = !ui.open[d.id]; },
+  async share(d){ const p = S.posts.find(x => x.id === d.id); const text = (p.text||'') + ' — ' + S.org.name; try { if (navigator.share) await navigator.share({text:text}); else { await navigator.clipboard.writeText(text); toast('Copied to clipboard'); } } catch(e){} return 'norender'; },
+  delPost(d){ ask('Delete this post?', () => { S.posts = S.posts.filter(x => x.id !== d.id); save(); }); },
+  viewStory(d){ const s = S.stories.find(x => x.id === d.id); const a = userById(s.userId);
+    ui.viewer = '<div class="viewer" data-a="closeViewer"><div class="row">'+avatar(a,'sm')+'<b>'+esc(a.name)+'</b><span style="opacity:.7">'+ago(s.ts)+'</span></div>'+(s.img?'<img alt="" src="'+s.img+'">':'')+(s.text?'<div style="font-size:18px;text-align:center;white-space:pre-wrap">'+esc(s.text)+'</div>':'')+'<span style="opacity:.6;font-size:13px">Tap to close</span></div>'; },
+  closeViewer(){ ui.viewer = null; },
+  openChat(d){ ui.chatId = d.id; },
+  closeChat(){ ui.chatId = null; },
+  newChat(){ ui.sheet = () => '<b>New chat group</b><form data-f="chat" style="display:flex;flex-direction:column;gap:12px"><div class="field"><label for="cn">Group name</label><input class="input" id="cn" name="name" required placeholder="e.g. Choir"></div><label class="check"><input type="checkbox" name="admins"> Only admins can see it</label><button class="btn block">Create group</button></form>'; },
+  newEvent(){ ui.sheet = sheetNewEvent; },
+  reg(d){ const e = S.events.find(x => x.id === d.id); const i = e.regs.indexOf(S.session); if (i>=0) e.regs.splice(i,1); else e.regs.push(S.session); save(); },
+  delEvent(d){ ask('Delete this event?', () => { S.events = S.events.filter(x => x.id !== d.id); save(); }); },
+  editRole(d){ ui.roleEdit = d.id; ui.sheet = sheetRole; },
+  acc(d){ const r = S.roles.find(x => x.id === ui.roleEdit); keepRoleForm(r);
+    if (r.access === 'super' && d.v !== 'super' && S.roles.filter(x => x.access==='super').length === 1) { toast('Keep at least one super admin role'); return 'norender'; }
+    r.access = d.v; save(); },
+  addRole(){ const id = uid(); S.roles.splice(Math.max(0, S.roles.length-1), 0, {id:id, name:'New role', title:'', access:'member'}); save(); ui.roleEdit = id; ui.sheet = sheetRole; },
+  delRole(){ const r = S.roles.find(x => x.id === ui.roleEdit);
+    if (S.roles.length <= 2) { toast('Keep at least two roles'); return 'norender'; }
+    if (r.access === 'super' && S.roles.filter(x => x.access==='super').length === 1) { toast('You cannot delete the only super admin role'); return 'norender'; }
+    ask('Delete the role "'+r.name+'"? People with it become '+S.roles.filter(x => x.id !== r.id).slice(-1)[0].name+'.', () => {
+    S.roles = S.roles.filter(x => x.id !== r.id); const def = S.roles[S.roles.length-1].id; S.users.forEach(u => { if (u.roleId === r.id) u.roleId = def; }); save(); }); },
+  preset(d){ ask('Replace role names with the ready-made '+TYPES[d.v].label+' names? People keep their access level.', () => {
+    const old = S.roles; const roles = PRESETS[d.v].map((p,i) => ({id:'p'+uid()+i, name:p[0], title:p[1], access:p[2]}));
+    S.users.forEach(u => { const a = (old.find(r => r.id === u.roleId)||{}).access || 'member'; const m = roles.find(r => r.access === a) || roles[roles.length-1]; u.roleId = a==='member' ? roles[roles.length-1].id : m.id; });
+    S.roles = roles; save(); toast('Role names updated'); }); },
+  async logo(){ const f = await pickFile('image/*'); if (!f) return; try { S.org.logo = await readImage(f, 300); save(); toast('Logo saved'); } catch(e){ toast('Could not read that image'); } render(); },
+  rmLogo(){ S.org.logo = null; save(); },
+  async photo(){ const f = await pickFile('image/*'); if (!f) return; try { me().photo = await readImage(f, 300); save(); toast('Photo saved'); } catch(e){ toast('Could not read that image'); } render(); },
+  signout(){ S.session = null; save(); ui.view = 'home'; ui.page = null; ui.authTab = 'in'; },
+  reset(){ ask('Delete ALL test data on this phone? This cannot be undone.', () => { try { localStorage.removeItem(KEY); } catch(e){} memStore = null; S = null; ui.page = null; ui.view = 'home'; }); },
+  yes(){ const f = ui.pending; ui.pending = null; ui.sheet = null; if (f) f(); }
+};
+function ask(msg, fn){ ui.pending = fn; ui.sheet = () => '<b style="font-size:17px">'+esc(msg)+'</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="btn ghost" data-a="closeSheet">Cancel</button><button class="btn danger" data-a="yes">Yes</button></div>'; }
+function keepText(){ const t = document.getElementById('postText'); if (t) ui.composer.text = t.value; }
+function keepRoleForm(r){ const n = document.getElementById('rn'), t = document.getElementById('rt'); if (n && n.value.trim()) r.name = n.value.trim(); if (t) r.title = t.value.trim(); }
+
+const F = {
+  start(fd){ S = seed(fd.get('org').trim(), fd.get('type'), fd.get('name').trim(), fd.get('email').trim(), fd.get('pw')); save(); toast('Welcome! You are the super admin.'); },
+  signin(fd){ const e = fd.get('email').trim().toLowerCase(); const u = S.users.find(x => x.email === e && !x.demo);
+    if (!u || u.pw !== fd.get('pw')) { toast('Wrong email or password'); return 'norender'; } S.session = u.id; save(); },
+  signup(fd){ const e = fd.get('email').trim().toLowerCase();
+    if (S.users.some(x => x.email === e)) { toast('This email already has an account. Sign in instead.'); return 'norender'; }
+    const u = {id:uid(), name:fd.get('name').trim(), email:e, pw:fd.get('pw'), roleId:S.roles[S.roles.length-1].id}; S.users.push(u); S.session = u.id; save(); toast('Welcome! You joined as a member.'); },
+  comment(fd, el){ const t = (fd.get('text')||'').trim(); if (!t) return 'norender'; const p = S.posts.find(x => x.id === el.dataset.id); p.comments.push({id:uid(), userId:S.session, text:t, ts:now()}); save(); },
+  chat(fd){ S.chats.push({id:uid(), name:fd.get('name').trim(), who:fd.get('admins')?'admin':'all', msgs:[]}); save(); ui.sheet = null; toast('Group created'); },
+  msg(fd){ const t = (fd.get('text')||'').trim(); if (!t) return 'norender'; const c = S.chats.find(x => x.id === ui.chatId); c.msgs.push({userId:S.session, text:t, ts:now()}); save(); },
+  event(fd){ S.events.push({id:uid(), title:fd.get('title').trim(), date:fd.get('date'), time:fd.get('time'), place:fd.get('place').trim(), online:!!fd.get('online'), regs:[]}); save(); ui.sheet = null; toast('Event created'); },
+  role(fd){ const r = S.roles.find(x => x.id === ui.roleEdit); r.name = fd.get('name').trim() || r.name; r.title = (fd.get('title')||'').trim(); save(); ui.sheet = null; toast('Role saved'); },
+  home(fd){ S.org.name = fd.get('name').trim() || S.org.name; S.org.type = fd.get('type'); S.org.intro = (fd.get('intro')||'').trim().slice(0,300); save(); ui.page = null; ui.view = 'home'; toast('Home page saved'); },
+  profile(fd){ me().name = fd.get('name').trim() || me().name; save(); toast('Name saved'); },
+  password(fd){ const u = me(); if (u.pw !== fd.get('old')) { toast('Current password is wrong'); return 'norender'; } u.pw = fd.get('pw'); save(); toast('Password changed'); }
+};
+const C = {
+  setRole(el){ const u = S.users.find(x => x.id === el.dataset.id); u.roleId = el.value; save(); toast(u.name+' is now '+role(u).name); }
+};
+
+document.addEventListener('click', async e => {
+  const el = e.target.closest('[data-a]');
+  if (!el) return;
+  if (el.dataset.a === 'closeSheet' && e.target.closest('[data-stop]') && !e.target.closest('button[data-a="closeSheet"]')) return;
+  if (el.closest('[data-stop]') && el.dataset.a === 'closeSheet' && el.classList.contains('overlay')) return;
+  e.preventDefault();
+  const fn = A[el.dataset.a]; if (!fn) return;
+  const r = await fn(Object.assign({}, el.dataset), el);
+  if (r !== 'norender') render();
+});
+document.addEventListener('submit', async e => {
+  const f = e.target.closest('[data-f]'); if (!f) return;
+  e.preventDefault();
+  const r = await F[f.dataset.f](new FormData(f), f);
+  if (r !== 'norender') render();
+});
+document.addEventListener('change', e => {
+  const el = e.target.closest('[data-c]'); if (!el) return;
+  C[el.dataset.c](el); render();
+});
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; render(); });
+if ('serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('sw.js').catch(()=>{}); } catch(e){} }
+render();
+})();
+</script>
+</body>
+</html>
